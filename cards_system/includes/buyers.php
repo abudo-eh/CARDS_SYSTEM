@@ -211,7 +211,6 @@ function handleCreateBuyer(PDO $pdo, array $seller): void
 function handleUpdateBuyer(PDO $pdo, array $seller): void
 {
     $buyerId = filter_var($_POST['buyer_id'] ?? null, FILTER_VALIDATE_INT);
-    $buyerCode = strtoupper(trim((string) ($_POST['buyer_code'] ?? '')));
     $firstName = trim((string) ($_POST['first_name'] ?? ''));
     $middleName = trim((string) ($_POST['middle_name'] ?? ''));
     $lastName = trim((string) ($_POST['last_name'] ?? ''));
@@ -219,11 +218,11 @@ function handleUpdateBuyer(PDO $pdo, array $seller): void
     $email = validateBuyerEmail((string) ($_POST['email'] ?? ''));
     $mobile = normalizePhilippineMobileNumber((string) ($_POST['mobile_number'] ?? ''));
     $customerType = (string) ($_POST['customer_type'] ?? '');
-    if (!$buyerId || !preg_match('/^[A-Z0-9-]{3,30}$/', $buyerCode) ||
+    if (!$buyerId ||
         $firstName === '' || $lastName === '' || mb_strlen($name) > 120 ||
         $email === null || $mobile === null ||
         !isset(CUSTOMER_TYPES[$customerType])) {
-        setFlash('error', 'Check the buyer ID, name, valid email address, 11-digit Philippine mobile number, and customer type.');
+        setFlash('error', 'Check the buyer account, name, valid email address, 11-digit Philippine mobile number, and customer type.');
         redirect('buyer_edit.php?id=' . (int) $buyerId);
     }
 
@@ -240,14 +239,13 @@ function handleUpdateBuyer(PDO $pdo, array $seller): void
         $pdo->beginTransaction();
         $statement = $pdo->prepare(
             'UPDATE users
-             SET buyer_code = :buyer_code, name = :name, first_name = :first_name,
+             SET name = :name, first_name = :first_name,
                  middle_name = :middle_name, last_name = :last_name, email = :email,
                  mobile_number = :mobile_number,
                  customer_type = :customer_type, membership_expires_at = :membership_expires_at
              WHERE id = :buyer_id AND seller_id = :seller_id AND role = "buyer"'
         );
         $statement->execute([
-            'buyer_code' => $buyerCode,
             'name' => $name,
             'first_name' => $firstName,
             'middle_name' => $middleName !== '' ? $middleName : null,
@@ -267,7 +265,7 @@ function handleUpdateBuyer(PDO $pdo, array $seller): void
         recordAuditEvent(
             $pdo,
             'buyer_updated',
-            'Updated buyer account ' . $buyerCode . '.',
+            'Updated buyer account ' . $existingBuyer['buyer_code'] . '.',
             'buyer',
             (int) $buyerId
         );

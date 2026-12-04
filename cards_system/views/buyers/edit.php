@@ -11,7 +11,15 @@ if (str_starts_with($mobileNumber, '+63')) {
         <input type="hidden" name="action" value="update_buyer">
         <input type="hidden" name="buyer_id" value="<?= (int) $buyer['id'] ?>">
         <div class="field-grid">
-            <div class="field"><label for="buyer_code">Buyer ID</label><input id="buyer_code" name="buyer_code" maxlength="30" value="<?= h($buyer['buyer_code']) ?>" required></div>
+            <div class="field">
+                <label for="buyer_code">Buyer ID</label>
+                <output id="buyer_code" class="buyer-code-display">
+                    <span class="buyer-code-mark" aria-hidden="true">ID</span>
+                    <strong><?= h($buyer['buyer_code']) ?></strong>
+                    <span class="buyer-code-tag" aria-hidden="true">Auto-generated</span>
+                </output>
+                <p class="buyer-field-hint">Buyer ID is generated automatically and cannot be changed by the store administrator.</p>
+            </div>
             <div class="field"><label for="first_name">First name</label><input id="first_name" name="first_name" maxlength="120" autocomplete="given-name" value="<?= h($buyer['first_name']) ?>" required></div>
             <div class="field"><label for="middle_name">Middle name <span class="optional-label">Optional</span></label><input id="middle_name" name="middle_name" maxlength="120" autocomplete="additional-name" value="<?= h($buyer['middle_name']) ?>"></div>
             <div class="field"><label for="last_name">Last name</label><input id="last_name" name="last_name" maxlength="120" autocomplete="family-name" value="<?= h($buyer['last_name']) ?>" required></div>
