@@ -90,7 +90,8 @@ CREATE TABLE IF NOT EXISTS audit_logs (
     KEY idx_audit_logs_actor_created (actor_user_id, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Keep the transferable database free of buyer records. Buyer accounts are
+-- created only through the application after a seller registers a purchase.
+-- Linked device cards are removed automatically by fk_device_cards_buyer.
 DELETE FROM users
-WHERE username = 'seller_demo'
-   OR buyer_code = 'BUYER-1001'
-   OR (buyer_code BETWEEN 'SAMPLE-2001' AND 'SAMPLE-2010');
+WHERE role = 'buyer';
