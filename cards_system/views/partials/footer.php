@@ -19,5 +19,30 @@
 </dialog>
 <script src="<?= h(appUrl('assets/js/purchase-confirmation.js')) ?>" defer></script>
 <script src="<?= h(appUrl('assets/js/action-confirmation.js')) ?>" defer></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const root = document.documentElement;
+        const buttons = document.querySelectorAll('[data-theme-toggle]');
+        const updateThemeControls = () => {
+            const dark = root.classList.contains('theme-dark');
+            buttons.forEach((button) => {
+                button.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+                button.setAttribute('title', dark ? 'Switch to light mode' : 'Switch to dark mode');
+                const label = button.querySelector('[data-theme-label]');
+                if (label) label.textContent = dark ? 'Light' : 'Dark';
+                const icon = button.querySelector('[aria-hidden]');
+                if (icon) icon.textContent = dark ? '☼' : '☾';
+            });
+        };
+        buttons.forEach((button) => button.addEventListener('click', () => {
+            const dark = !root.classList.contains('theme-dark');
+            root.classList.toggle('theme-dark', dark);
+            root.classList.toggle('theme-light', !dark);
+            localStorage.setItem('hsn-theme', dark ? 'dark' : 'light');
+            updateThemeControls();
+        }));
+        updateThemeControls();
+    });
+</script>
 </body>
 </html>

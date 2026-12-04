@@ -6,7 +6,14 @@
     <meta name="theme-color" content="#171a16">
     <title><?= h($pageTitle) ?> | HSN Philippines Buyer Card System</title>
     <base href="<?= h(appUrl()) ?>">
-    <link rel="stylesheet" href="<?= h(appUrl('assets/css/app.css')) ?>">
+    <script>
+        (() => {
+            const savedTheme = localStorage.getItem('hsn-theme');
+            document.documentElement.classList.toggle('theme-light', savedTheme === 'light');
+            document.documentElement.classList.toggle('theme-dark', savedTheme !== 'light');
+        })();
+    </script>
+    <link rel="stylesheet" href="<?= h(appUrl('assets/css/app.css?v=' . (string) filemtime(__DIR__ . '/../../assets/css/app.css'))) ?>">
 </head>
 <?php
 $dashboardShell = $user !== null;
@@ -99,6 +106,9 @@ if ($dashboardShell) {
                         <strong><?= h($user['display_name']) ?></strong>
                         <small><?= h(ucfirst($user['role'])) ?></small>
                     </span>
+                    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light mode" title="Switch to light mode">
+                        <span aria-hidden="true">☼</span><span data-theme-label>Light</span>
+                    </button>
                     <form method="post" action="<?= h(appUrl('controllers/logout.php')) ?>">
                         <input type="hidden" name="csrf_token" value="<?= h(csrfToken()) ?>">
                         <button class="signout" type="submit">Sign out</button>
@@ -112,6 +122,9 @@ if ($dashboardShell) {
             <span class="brand-mark" aria-hidden="true">HSN</span>
             <span class="brand-copy"><strong>HSN Philippines</strong><small>Buyer Card System</small></span>
         </a>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light mode" title="Switch to light mode">
+            <span aria-hidden="true">☼</span><span data-theme-label>Light</span>
+        </button>
     </header>
     <main class="login-wrap">
 <?php endif; ?>
